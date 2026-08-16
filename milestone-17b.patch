@@ -1,0 +1,104 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+new file mode 100644
+index 0000000..b7382ae
+--- /dev/null
++++ b/.github/workflows/ci.yml
+@@ -0,0 +1,98 @@
++name: CI
++
++# Runs on every PR targeting main, and on pushes to main (covers the rare
++# direct-push case, e.g. a hotfix). Paired with branch protection on main
++# requiring this workflow to pass before a PR can be merged - see
++# docs/post-mvp-plan.md, Milestone 17B, for the reasoning.
++on:
++  pull_request:
++    branches: [main]
++  push:
++    branches: [main]
++
++jobs:
++  frontend:
++    name: Frontend (lint, build)
++    runs-on: ubuntu-latest
++    defaults:
++      run:
++        working-directory: client
++    steps:
++      - name: Check out the repository
++        uses: actions/checkout@v4
++
++      - name: Configure Node
++        uses: actions/setup-node@v4
++        with:
++          node-version: "22"
++          cache: "npm"
++          cache-dependency-path: client/package-lock.json
++
++      - name: Install dependencies (npm ci)
++        run: npm ci
++
++      - name: Lint
++        run: npm run lint
++
++      - name: Build
++        run: npm run build
++
++  backend:
++    name: Backend (generate, validate, migrate, build, test)
++    runs-on: ubuntu-latest
++    defaults:
++      run:
++        working-directory: server
++
++    # Isolated Postgres service container, scoped to this job only - not a
++    # shared/persistent database. No Redis service: rate limiting is a no-op
++    # in the test environment (see server/src/middlewares/rateLimiter.ts),
++    # so the existing test suite never needs a real Redis connection.
++    services:
++      postgres:
++        image: postgres:16
++        env:
++          POSTGRES_USER: postgres
++          POSTGRES_PASSWORD: postgres
++          POSTGRES_DB: studypact_test
++        ports:
++          - 5432:5432
++        options: >-
++          --health-cmd "pg_isready -U postgres"
++          --health-interval 5s
++          --health-timeout 5s
++          --health-retries 10
++
++    env:
++      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/studypact_test?schema=public
++      JWT_SECRET: ci-test-secret-not-used-outside-this-workflow
++      JWT_EXPIRES_IN: 1h
++
++    steps:
++      - name: Check out the repository
++        uses: actions/checkout@v4
++
++      - name: Configure Node
++        uses: actions/setup-node@v4
++        with:
++          node-version: "22"
++          cache: "npm"
++          cache-dependency-path: server/package-lock.json
++
++      - name: Install dependencies (npm ci)
++        run: npm ci
++
++      - name: Generate Prisma client
++        run: npx prisma generate
++
++      - name: Validate Prisma schema
++        run: npx prisma validate
++
++      - name: Apply committed migrations
++        run: npx prisma migrate deploy
++
++      - name: Build
++        run: npm run build
++
++      - name: Test
++        run: npm test
