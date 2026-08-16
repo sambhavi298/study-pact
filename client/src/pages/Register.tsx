@@ -4,6 +4,12 @@ import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, Link } from "react-router-dom";
 import { apiFetch, ApiError } from "../lib/api";
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
+import { Card } from "../components/ui/Card";
+import { FormField } from "../components/ui/FormField";
+import { Input } from "../components/ui/Input";
+import { Button } from "../components/ui/Button";
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -28,45 +34,37 @@ export function Register() {
 
   return (
     <div className="max-w-sm mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Sign Up</h1>
+      <Heading level={1} className="mb-4">Sign Up</Heading>
 
-      <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Name</label>
-          <input {...register("name")} className="mt-1 w-full rounded border border-gray-300 px-3 py-2" />
-          {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name.message}</p>}
-        </div>
+      <Card>
+        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
+          <FormField label="Name" error={errors.name?.message} required>
+            <Input {...register("name")} />
+          </FormField>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Email</label>
-          <input {...register("email")} className="mt-1 w-full rounded border border-gray-300 px-3 py-2" />
-          {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
-        </div>
+          <FormField label="Email" error={errors.email?.message} required>
+            <Input type="email" {...register("email")} />
+          </FormField>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Password</label>
-          <input type="password" {...register("password")} className="mt-1 w-full rounded border border-gray-300 px-3 py-2" />
-          {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>}
-        </div>
+          <FormField label="Password" error={errors.password?.message} required>
+            <Input type="password" {...register("password")} />
+          </FormField>
 
-        {mutation.isError && (
-          <p className="text-red-600 text-sm">
-            {mutation.error instanceof ApiError ? mutation.error.message : "Something went wrong"}
-          </p>
-        )}
+          {mutation.isError && (
+            <Text size="small" className="text-error">
+              {mutation.error instanceof ApiError ? mutation.error.message : "Something went wrong"}
+            </Text>
+          )}
 
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full bg-blue-600 text-white rounded py-2 font-medium hover:bg-blue-700 disabled:opacity-50"
-        >
-          {mutation.isPending ? "Creating account..." : "Sign Up"}
-        </button>
-      </form>
+          <Button type="submit" isLoading={mutation.isPending} className="w-full">
+            {mutation.isPending ? "Creating account..." : "Sign Up"}
+          </Button>
+        </form>
+      </Card>
 
-      <p className="text-sm text-gray-600 mt-4">
-        Already have an account? <Link to="/login" className="text-blue-600">Log in</Link>
-      </p>
+      <Text variant="secondary" size="small" className="mt-4">
+        Already have an account? <Link to="/login" className="text-action-primary hover:underline">Log in</Link>
+      </Text>
     </div>
   );
 }

@@ -1,6 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { useAuth } from "../context/AuthContext";
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
+import { Card } from "../components/ui/Card";
+import { Button } from "../components/ui/Button";
+import { Skeleton } from "../components/ui/Skeleton";
 
 export function Profile() {
   const { data: user, isLoading, isError } = useCurrentUser();
@@ -12,22 +17,32 @@ export function Profile() {
     navigate("/login");
   }
 
-  if (isLoading) return <p className="text-gray-500">Loading profile...</p>;
-  if (isError || !user) return <p className="text-red-600">Could not load profile.</p>;
-
   return (
-    <div className="max-w-sm">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Your Profile</h1>
-      <div className="rounded-lg border border-gray-200 bg-white p-4 space-y-1">
-        <p><span className="font-medium">Name:</span> {user.name}</p>
-        <p><span className="font-medium">Email:</span> {user.email}</p>
-      </div>
-      <button
-        onClick={handleLogout}
-        className="mt-4 bg-gray-200 text-gray-800 rounded px-4 py-2 font-medium hover:bg-gray-300"
-      >
-        Log Out
-      </button>
+    <div className="max-w-sm mx-auto">
+      <Heading level={1} className="mb-4">Your Profile</Heading>
+
+      {isLoading && (
+        <div className="space-y-3">
+          <Skeleton className="h-6 w-3/4" />
+          <Skeleton className="h-6 w-1/2" />
+        </div>
+      )}
+
+      {!isLoading && (isError || !user) && (
+        <Text className="text-error">Could not load profile.</Text>
+      )}
+
+      {!isLoading && user && (
+        <>
+          <Card className="space-y-1">
+            <Text><span className="font-medium">Name:</span> {user.name}</Text>
+            <Text><span className="font-medium">Email:</span> {user.email}</Text>
+          </Card>
+          <Button variant="secondary" onClick={handleLogout} className="mt-4">
+            Log Out
+          </Button>
+        </>
+      )}
     </div>
   );
 }

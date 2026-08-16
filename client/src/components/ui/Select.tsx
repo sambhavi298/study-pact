@@ -9,7 +9,7 @@ export function Select({ children, className = "", ...props }: SelectProps) {
   return (
     <div className="relative">
       <select
-        className={`w-full min-h-10 pl-3 pr-9 rounded-control border border-border-control
+        className={`w-full min-h-11 pl-3 pr-9 rounded-control border border-border-control
           bg-surface text-primary font-body text-sm appearance-none
           focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-1
           aria-invalid:border-error
