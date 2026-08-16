@@ -26,7 +26,7 @@ export function IconButton({
 }: IconButtonProps) {
   return (
     <button
-      className={`min-w-10 min-h-10 rounded-control inline-flex items-center justify-center
+      className={`min-w-11 min-h-11 rounded-control inline-flex items-center justify-center
         transition-colors duration-150 ease-out motion-reduce:transition-none
         disabled:opacity-50 disabled:cursor-not-allowed
         ${variantClasses[variant]} ${className}`}

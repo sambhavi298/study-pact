@@ -23,7 +23,8 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
       ref={ref}
       onClose={onClose}
       onCancel={onClose}
-      className="rounded-dialog border border-border bg-surface p-6 max-w-md w-full
+      className="dialog-viewport-height overflow-y-auto rounded-dialog border border-border
+        bg-surface p-6 max-w-md w-full
         backdrop:bg-black/40
         motion-reduce:transition-none"
     >

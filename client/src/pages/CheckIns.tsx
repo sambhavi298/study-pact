@@ -55,7 +55,7 @@ export function CheckIns() {
   }
 
   return (
-    <div className="max-w-2xl space-y-10">
+    <div className="space-y-10">
       <div>
         <Heading level={1} className="mb-4">Tonight's Check-In</Heading>
 

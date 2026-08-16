@@ -1,10 +1,13 @@
+import { Heading } from "../components/ui/Heading";
+import { Text } from "../components/ui/Text";
+
 export function Home() {
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900">StudyPact</h1>
-      <p className="mt-2 text-gray-600">
+      <Heading level={1}>StudyPact</Heading>
+      <Text variant="secondary" className="mt-2">
         Welcome. This is the home page - more to come in later milestones.
-      </p>
+      </Text>
     </div>
   );
 }

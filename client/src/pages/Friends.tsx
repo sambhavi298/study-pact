@@ -36,7 +36,7 @@ export function Friends() {
   }
 
   return (
-    <div className="max-w-2xl space-y-10">
+    <div className="space-y-10">
       <div>
         <Heading level={1} className="mb-4">Friends</Heading>
         <Card>
@@ -56,12 +56,12 @@ export function Friends() {
         {requests && requests.length > 0 && (
           <div className="space-y-3">
             {requests.map((req) => (
-              <Card key={req.id} className="flex items-center justify-between">
-                <div>
-                  <Text className="font-medium">{req.sender.name}</Text>
-                  <Text variant="secondary" size="small">{req.sender.email}</Text>
+              <Card key={req.id} className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <Text className="font-medium truncate">{req.sender.name}</Text>
+                  <Text variant="secondary" size="small" className="truncate">{req.sender.email}</Text>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex gap-1 shrink-0">
                   <IconButton
                     icon={UserCheck}
                     variant="secondary"
@@ -99,9 +99,9 @@ export function Friends() {
         {friends && friends.length > 0 && (
           <div className="space-y-3">
             {friends.map((friend) => (
-              <Card key={friend.id}>
-                <Text className="font-medium">{friend.name}</Text>
-                <Text variant="secondary" size="small">{friend.email}</Text>
+              <Card key={friend.id} className="min-w-0">
+                <Text className="font-medium truncate">{friend.name}</Text>
+                <Text variant="secondary" size="small" className="truncate">{friend.email}</Text>
               </Card>
             ))}
           </div>

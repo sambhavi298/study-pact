@@ -34,3 +34,12 @@ body {
   background-color: var(--color-background);
   color: var(--color-text-primary);
 }
+
+/* Milestone 17 documented exception to "no arbitrary values": keeps dialogs
+   within the visible viewport on mobile browsers, where address-bar chrome
+   resizing makes plain `vh` unreliable - `dvh` tracks the actual visible
+   viewport instead. The 2rem reduction leaves breathing room above/below so
+   the dialog never touches the screen edges. See docs/design-system.md. */
+.dialog-viewport-height {
+  max-height: calc(100dvh - 2rem);
+}

@@ -100,6 +100,36 @@ it (not used by Tasks initially — see component inventory below).
 speculatively; each will be added in the milestone that first requires it,
 with this document updated at that point.
 
+### Added in Milestone 17
+
+**`PageContainer`** — the single source of page width/centering/horizontal
+padding (`max-w-3xl mx-auto px-4 sm:px-6`). Used once, in `Layout`'s
+`<main>`. Individual pages should not add their own outer `max-w-*`/`mx-auto`
+wrapper for page-level width; a narrower *inner* wrapper (e.g. `max-w-sm
+mx-auto` around a login form) is still fine when a page genuinely wants a
+narrower column than the page container provides.
+
+**Skip link** — first focusable element in `Layout`, standard
+`sr-only focus:not-sr-only` pattern, targets `<main id="main-content"
+tabIndex={-1}>`.
+
+**Accessible mobile navigation** — a disclosure pattern in `Layout`: the
+desktop link list is `hidden md:flex`; the mobile panel is only rendered in
+the DOM while open (and additionally forced `md:hidden` as a second guard),
+so a screen reader never encounters two copies of the same links at once.
+Escape and toggle-close return focus to the toggle button; selecting a nav
+link closes the panel and moves focus to `<main>` instead, since the toggle
+no longer represents where the user is after navigating.
+
+### Documented exception to "no arbitrary values"
+
+`.dialog-viewport-height` (defined in `index.css`): `max-height: calc(100dvh
+- 2rem)`, applied to `Dialog`. `dvh` (dynamic viewport height) is used
+instead of `vh` because mobile browser chrome (address bar) resizes the
+visible viewport, which `vh` doesn't track reliably. This is a named,
+reasoned CSS class rather than an inline arbitrary Tailwind value, per this
+document's rule against unexplained arbitrary values.
+
 ## Accessibility Baseline
 
 WCAG 2.2 AA target. Visible keyboard focus on every interactive element,

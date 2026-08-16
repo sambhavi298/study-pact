@@ -82,8 +82,8 @@ export function Tasks() {
   }
 
   return (
-    <div className="max-w-2xl">
-      <div className="flex items-center justify-between mb-6">
+    <div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <Heading level={1}>Tasks</Heading>
         <Button onClick={openCreateForm}>
           <Plus className="w-4 h-4" aria-hidden="true" />

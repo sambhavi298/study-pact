@@ -29,7 +29,7 @@ export function Button({
   return (
     <button
       disabled={disabled || isLoading}
-      className={`min-h-10 px-4 rounded-control font-body font-medium text-sm
+      className={`min-h-11 px-4 rounded-control font-body font-medium text-sm
         transition-colors duration-150 ease-out
         disabled:opacity-50 disabled:cursor-not-allowed
         motion-reduce:transition-none

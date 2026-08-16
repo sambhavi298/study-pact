@@ -1,0 +1,670 @@
+diff --git a/client/src/components/Layout.tsx b/client/src/components/Layout.tsx
+index 0a4bc56..aac0f8b 100644
+--- a/client/src/components/Layout.tsx
++++ b/client/src/components/Layout.tsx
+@@ -1,47 +1,155 @@
+-import { Link, Outlet } from "react-router-dom";
++import { useEffect, useRef, useState } from "react";
++import { Link, Outlet, useLocation } from "react-router-dom";
++import { Menu, X } from "lucide-react";
+ import { useAuth } from "../context/AuthContext";
++import { PageContainer } from "./PageContainer";
+ 
+-export function Layout() {
++const linkClasses =
++  "block px-3 py-2 rounded-control font-body font-medium text-sm text-primary " +
++  "hover:bg-surface-muted hover:text-action-primary transition-colors duration-150 " +
++  "ease-out motion-reduce:transition-none focus:outline-none focus-visible:ring-2 " +
++  "focus-visible:ring-focus focus-visible:ring-offset-1";
++
++function NavLinks({ onNavigate }: { onNavigate: () => void }) {
+   const { token } = useAuth();
+ 
+   return (
+-    <div className="min-h-screen bg-gray-50">
+-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex gap-6">
+-        <Link to="/" className="text-gray-700 font-medium hover:text-blue-600">
+-          Home
+-        </Link>
+-        <Link to="/health-check" className="text-gray-700 font-medium hover:text-blue-600">
+-          Health Check
+-        </Link>
+-
+-        {token ? (
+-          <>
+-            <Link to="/checkins" className="text-gray-700 font-medium hover:text-blue-600">
+-              Check-In
+-            </Link>
+-            <Link to="/tasks" className="text-gray-700 font-medium hover:text-blue-600">
+-              Tasks
+-            </Link>
+-            <Link to="/friends" className="text-gray-700 font-medium hover:text-blue-600">
+-              Friends
+-            </Link>
+-            <Link to="/profile" className="text-gray-700 font-medium hover:text-blue-600">
+-              Profile
+-            </Link>
+-          </>
+-        ) : (
+-          <>
+-            <Link to="/login" className="text-gray-700 font-medium hover:text-blue-600">
+-              Log In
+-            </Link>
+-            <Link to="/register" className="text-gray-700 font-medium hover:text-blue-600">
+-              Sign Up
+-            </Link>
+-          </>
++    <>
++      <Link to="/" className={linkClasses} onClick={onNavigate}>
++        Home
++      </Link>
++      <Link to="/health-check" className={linkClasses} onClick={onNavigate}>
++        Health Check
++      </Link>
++
++      {token ? (
++        <>
++          <Link to="/checkins" className={linkClasses} onClick={onNavigate}>
++            Check-In
++          </Link>
++          <Link to="/tasks" className={linkClasses} onClick={onNavigate}>
++            Tasks
++          </Link>
++          <Link to="/friends" className={linkClasses} onClick={onNavigate}>
++            Friends
++          </Link>
++          <Link to="/profile" className={linkClasses} onClick={onNavigate}>
++            Profile
++          </Link>
++        </>
++      ) : (
++        <>
++          <Link to="/login" className={linkClasses} onClick={onNavigate}>
++            Log In
++          </Link>
++          <Link to="/register" className={linkClasses} onClick={onNavigate}>
++            Sign Up
++          </Link>
++        </>
++      )}
++    </>
++  );
++}
++
++export function Layout() {
++  const [menuOpen, setMenuOpen] = useState(false);
++  const toggleRef = useRef<HTMLButtonElement>(null);
++  const mainRef = useRef<HTMLElement>(null);
++  const focusMainOnNextRouteChange = useRef(false);
++  const location = useLocation();
++
++  // Route-selection close: focus moves to the main-content landmark, not
++  // back to the toggle, because the toggle no longer represents where the
++  // user is after navigating away.
++  function closeMenuForNavigation() {
++    focusMainOnNextRouteChange.current = true;
++    setMenuOpen(false);
++  }
++
++  useEffect(() => {
++    if (focusMainOnNextRouteChange.current) {
++      focusMainOnNextRouteChange.current = false;
++      mainRef.current?.focus();
++    }
++  }, [location.pathname]);
++
++  // Escape-close and toggle-close both return focus to the toggle, since
++  // the user's attention never really left it.
++  function closeMenuReturnFocusToToggle() {
++    setMenuOpen(false);
++    toggleRef.current?.focus();
++  }
++
++  useEffect(() => {
++    if (!menuOpen) return;
++    function handleKeyDown(e: KeyboardEvent) {
++      if (e.key === "Escape") closeMenuReturnFocusToToggle();
++    }
++    document.addEventListener("keydown", handleKeyDown);
++    return () => document.removeEventListener("keydown", handleKeyDown);
++  }, [menuOpen]);
++
++  return (
++    <div className="min-h-screen bg-background">
++      <a
++        href="#main-content"
++        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50
++          focus:bg-surface focus:text-primary focus:px-4 focus:py-2 focus:rounded-control
++          focus:border focus:border-border-control focus:outline-none focus:ring-2
++          focus:ring-focus focus:ring-offset-1 font-body font-medium text-sm"
++      >
++        Skip to main content
++      </a>
++
++      <nav className="bg-surface border-b border-border px-4 sm:px-6 py-3">
++        <div className="max-w-3xl mx-auto flex items-center justify-between">
++          <span className="font-display text-lg font-semibold text-primary">StudyPact</span>
++
++          {/* Desktop nav: hidden below md, so it's never in the accessibility
++              tree at mobile widths at the same time as the mobile panel. */}
++          <div className="hidden md:flex md:items-center md:gap-1">
++            <NavLinks onNavigate={() => {}} />
++          </div>
++
++          <button
++            ref={toggleRef}
++            type="button"
++            className="md:hidden inline-flex items-center justify-center min-w-11 min-h-11
++              rounded-control text-primary hover:bg-surface-muted transition-colors
++              duration-150 ease-out motion-reduce:transition-none focus:outline-none
++              focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1"
++            aria-label={menuOpen ? "Close menu" : "Open menu"}
++            aria-expanded={menuOpen}
++            aria-controls="mobile-nav-menu"
++            onClick={() =>
++              menuOpen ? closeMenuReturnFocusToToggle() : setMenuOpen(true)
++            }
++          >
++            {menuOpen ? (
++              <X className="w-5 h-5" aria-hidden="true" />
++            ) : (
++              <Menu className="w-5 h-5" aria-hidden="true" />
++            )}
++          </button>
++        </div>
++
++        {/* Mobile nav panel: only rendered in the DOM at all while open, and
++            still forced hidden at md+ as a second guard, so a desktop-width
++            screen reader never sees two copies of the same links. */}
++        {menuOpen && (
++          <div
++            id="mobile-nav-menu"
++            className="md:hidden max-w-3xl mx-auto mt-2 pb-2 flex flex-col gap-1"
++          >
++            <NavLinks onNavigate={closeMenuForNavigation} />
++          </div>
+         )}
+       </nav>
+-      <main className="p-6">
+-        <Outlet />
++
++      <main id="main-content" ref={mainRef} tabIndex={-1} className="py-6 focus:outline-none">
++        <PageContainer>
++          <Outlet />
++        </PageContainer>
+       </main>
+     </div>
+   );
+diff --git a/client/src/components/PageContainer.tsx b/client/src/components/PageContainer.tsx
+new file mode 100644
+index 0000000..be4da83
+--- /dev/null
++++ b/client/src/components/PageContainer.tsx
+@@ -0,0 +1,19 @@
++import { type HTMLAttributes } from "react";
++
++type PageContainerProps = HTMLAttributes<HTMLDivElement>;
++
++// Single source of truth for page width, centering, and horizontal padding.
++// Introduced in Milestone 17 to fix two related bugs: (1) Tasks/CheckIns/
++// Friends used `max-w-2xl` with no `mx-auto`, so they hugged the left edge
++// on wide screens; (2) `Layout`'s `<main>` applied horizontal padding via
++// `p-6`, which would have doubled up with a naive per-page container. `main`
++// now only supplies vertical padding (`py-6`) and this component supplies
++// everything horizontal, applied once, in one place.
++export function PageContainer({ className = "", ...props }: PageContainerProps) {
++  return (
++    <div
++      className={`w-full max-w-3xl mx-auto px-4 sm:px-6 ${className}`}
++      {...props}
++    />
++  );
++}
+diff --git a/client/src/components/ui/Button.tsx b/client/src/components/ui/Button.tsx
+index 44a8ccf..df0e682 100644
+--- a/client/src/components/ui/Button.tsx
++++ b/client/src/components/ui/Button.tsx
+@@ -29,7 +29,7 @@ export function Button({
+   return (
+     <button
+       disabled={disabled || isLoading}
+-      className={`min-h-10 px-4 rounded-control font-body font-medium text-sm
++      className={`min-h-11 px-4 rounded-control font-body font-medium text-sm
+         transition-colors duration-150 ease-out
+         disabled:opacity-50 disabled:cursor-not-allowed
+         motion-reduce:transition-none
+diff --git a/client/src/components/ui/Dialog.tsx b/client/src/components/ui/Dialog.tsx
+index fd8135e..1c8f8a5 100644
+--- a/client/src/components/ui/Dialog.tsx
++++ b/client/src/components/ui/Dialog.tsx
+@@ -23,7 +23,8 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
+       ref={ref}
+       onClose={onClose}
+       onCancel={onClose}
+-      className="rounded-dialog border border-border bg-surface p-6 max-w-md w-full
++      className="dialog-viewport-height overflow-y-auto rounded-dialog border border-border
++        bg-surface p-6 max-w-md w-full
+         backdrop:bg-black/40
+         motion-reduce:transition-none"
+     >
+diff --git a/client/src/components/ui/IconButton.tsx b/client/src/components/ui/IconButton.tsx
+index 2b0a4a1..836c056 100644
+--- a/client/src/components/ui/IconButton.tsx
++++ b/client/src/components/ui/IconButton.tsx
+@@ -26,7 +26,7 @@ export function IconButton({
+ }: IconButtonProps) {
+   return (
+     <button
+-      className={`min-w-10 min-h-10 rounded-control inline-flex items-center justify-center
++      className={`min-w-11 min-h-11 rounded-control inline-flex items-center justify-center
+         transition-colors duration-150 ease-out motion-reduce:transition-none
+         disabled:opacity-50 disabled:cursor-not-allowed
+         ${variantClasses[variant]} ${className}`}
+diff --git a/client/src/components/ui/Input.tsx b/client/src/components/ui/Input.tsx
+index 461ec63..54eece5 100644
+--- a/client/src/components/ui/Input.tsx
++++ b/client/src/components/ui/Input.tsx
+@@ -5,7 +5,7 @@ type InputProps = InputHTMLAttributes<HTMLInputElement>;
+ export function Input(props: InputProps) {
+   return (
+     <input
+-      className="w-full min-h-10 px-3 rounded-control border border-border-control
++      className="w-full min-h-11 px-3 rounded-control border border-border-control
+         bg-surface text-primary placeholder:text-secondary font-body text-sm
+         focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-1
+         aria-invalid:border-error
+diff --git a/client/src/components/ui/Select.tsx b/client/src/components/ui/Select.tsx
+index 58e331b..6d61ddd 100644
+--- a/client/src/components/ui/Select.tsx
++++ b/client/src/components/ui/Select.tsx
+@@ -9,7 +9,7 @@ export function Select({ children, className = "", ...props }: SelectProps) {
+   return (
+     <div className="relative">
+       <select
+-        className={`w-full min-h-10 pl-3 pr-9 rounded-control border border-border-control
++        className={`w-full min-h-11 pl-3 pr-9 rounded-control border border-border-control
+           bg-surface text-primary font-body text-sm appearance-none
+           focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-1
+           aria-invalid:border-error
+diff --git a/client/src/index.css b/client/src/index.css
+index 4fb8de8..37ac552 100644
+--- a/client/src/index.css
++++ b/client/src/index.css
+@@ -34,3 +34,12 @@ body {
+   background-color: var(--color-background);
+   color: var(--color-text-primary);
+ }
++
++/* Milestone 17 documented exception to "no arbitrary values": keeps dialogs
++   within the visible viewport on mobile browsers, where address-bar chrome
++   resizing makes plain `vh` unreliable - `dvh` tracks the actual visible
++   viewport instead. The 2rem reduction leaves breathing room above/below so
++   the dialog never touches the screen edges. See docs/design-system.md. */
++.dialog-viewport-height {
++  max-height: calc(100dvh - 2rem);
++}
+diff --git a/client/src/pages/CheckIns.tsx b/client/src/pages/CheckIns.tsx
+index ee7c4c3..3a93cf7 100644
+--- a/client/src/pages/CheckIns.tsx
++++ b/client/src/pages/CheckIns.tsx
+@@ -55,7 +55,7 @@ export function CheckIns() {
+   }
+ 
+   return (
+-    <div className="max-w-2xl space-y-10">
++    <div className="space-y-10">
+       <div>
+         <Heading level={1} className="mb-4">Tonight's Check-In</Heading>
+ 
+diff --git a/client/src/pages/Friends.tsx b/client/src/pages/Friends.tsx
+index aad1240..eb91942 100644
+--- a/client/src/pages/Friends.tsx
++++ b/client/src/pages/Friends.tsx
+@@ -36,7 +36,7 @@ export function Friends() {
+   }
+ 
+   return (
+-    <div className="max-w-2xl space-y-10">
++    <div className="space-y-10">
+       <div>
+         <Heading level={1} className="mb-4">Friends</Heading>
+         <Card>
+@@ -56,12 +56,12 @@ export function Friends() {
+         {requests && requests.length > 0 && (
+           <div className="space-y-3">
+             {requests.map((req) => (
+-              <Card key={req.id} className="flex items-center justify-between">
+-                <div>
+-                  <Text className="font-medium">{req.sender.name}</Text>
+-                  <Text variant="secondary" size="small">{req.sender.email}</Text>
++              <Card key={req.id} className="flex items-center justify-between gap-3">
++                <div className="min-w-0">
++                  <Text className="font-medium truncate">{req.sender.name}</Text>
++                  <Text variant="secondary" size="small" className="truncate">{req.sender.email}</Text>
+                 </div>
+-                <div className="flex gap-1">
++                <div className="flex gap-1 shrink-0">
+                   <IconButton
+                     icon={UserCheck}
+                     variant="secondary"
+@@ -99,9 +99,9 @@ export function Friends() {
+         {friends && friends.length > 0 && (
+           <div className="space-y-3">
+             {friends.map((friend) => (
+-              <Card key={friend.id}>
+-                <Text className="font-medium">{friend.name}</Text>
+-                <Text variant="secondary" size="small">{friend.email}</Text>
++              <Card key={friend.id} className="min-w-0">
++                <Text className="font-medium truncate">{friend.name}</Text>
++                <Text variant="secondary" size="small" className="truncate">{friend.email}</Text>
+               </Card>
+             ))}
+           </div>
+diff --git a/client/src/pages/Home.tsx b/client/src/pages/Home.tsx
+index e80046f..92c720b 100644
+--- a/client/src/pages/Home.tsx
++++ b/client/src/pages/Home.tsx
+@@ -1,10 +1,13 @@
++import { Heading } from "../components/ui/Heading";
++import { Text } from "../components/ui/Text";
++
+ export function Home() {
+   return (
+     <div>
+-      <h1 className="text-2xl font-bold text-gray-900">StudyPact</h1>
+-      <p className="mt-2 text-gray-600">
++      <Heading level={1}>StudyPact</Heading>
++      <Text variant="secondary" className="mt-2">
+         Welcome. This is the home page - more to come in later milestones.
+-      </p>
++      </Text>
+     </div>
+   );
+ }
+diff --git a/client/src/pages/Login.tsx b/client/src/pages/Login.tsx
+index 4fdcace..36ffcbc 100644
+--- a/client/src/pages/Login.tsx
++++ b/client/src/pages/Login.tsx
+@@ -5,6 +5,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
+ import { useNavigate, Link } from "react-router-dom";
+ import { apiFetch, ApiError } from "../lib/api";
+ import { useAuth } from "../context/AuthContext";
++import { Heading } from "../components/ui/Heading";
++import { Text } from "../components/ui/Text";
++import { Card } from "../components/ui/Card";
++import { FormField } from "../components/ui/FormField";
++import { Input } from "../components/ui/Input";
++import { Button } from "../components/ui/Button";
+ 
+ const loginSchema = z.object({
+   email: z.string().email(),
+@@ -36,39 +42,33 @@ export function Login() {
+ 
+   return (
+     <div className="max-w-sm mx-auto">
+-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Log In</h1>
++      <Heading level={1} className="mb-4">Log In</Heading>
+ 
+-      <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
+-        <div>
+-          <label className="block text-sm font-medium text-gray-700">Email</label>
+-          <input {...register("email")} className="mt-1 w-full rounded border border-gray-300 px-3 py-2" />
+-          {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
+-        </div>
++      <Card>
++        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
++          <FormField label="Email" error={errors.email?.message} required>
++            <Input type="email" {...register("email")} />
++          </FormField>
+ 
+-        <div>
+-          <label className="block text-sm font-medium text-gray-700">Password</label>
+-          <input type="password" {...register("password")} className="mt-1 w-full rounded border border-gray-300 px-3 py-2" />
+-          {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>}
+-        </div>
++          <FormField label="Password" error={errors.password?.message} required>
++            <Input type="password" {...register("password")} />
++          </FormField>
+ 
+-        {mutation.isError && (
+-          <p className="text-red-600 text-sm">
+-            {mutation.error instanceof ApiError ? mutation.error.message : "Something went wrong"}
+-          </p>
+-        )}
++          {mutation.isError && (
++            <Text size="small" className="text-error">
++              {mutation.error instanceof ApiError ? mutation.error.message : "Something went wrong"}
++            </Text>
++          )}
+ 
+-        <button
+-          type="submit"
+-          disabled={mutation.isPending}
+-          className="w-full bg-blue-600 text-white rounded py-2 font-medium hover:bg-blue-700 disabled:opacity-50"
+-        >
+-          {mutation.isPending ? "Logging in..." : "Log In"}
+-        </button>
+-      </form>
++          <Button type="submit" isLoading={mutation.isPending} className="w-full">
++            {mutation.isPending ? "Logging in..." : "Log In"}
++          </Button>
++        </form>
++      </Card>
+ 
+-      <p className="text-sm text-gray-600 mt-4">
+-        Don't have an account? <Link to="/register" className="text-blue-600">Sign up</Link>
+-      </p>
++      <Text variant="secondary" size="small" className="mt-4">
++        Don't have an account? <Link to="/register" className="text-action-primary hover:underline">Sign up</Link>
++      </Text>
+     </div>
+   );
+ }
+diff --git a/client/src/pages/Profile.tsx b/client/src/pages/Profile.tsx
+index 9bbaf9c..bfcf652 100644
+--- a/client/src/pages/Profile.tsx
++++ b/client/src/pages/Profile.tsx
+@@ -1,6 +1,11 @@
+ import { useNavigate } from "react-router-dom";
+ import { useCurrentUser } from "../hooks/useCurrentUser";
+ import { useAuth } from "../context/AuthContext";
++import { Heading } from "../components/ui/Heading";
++import { Text } from "../components/ui/Text";
++import { Card } from "../components/ui/Card";
++import { Button } from "../components/ui/Button";
++import { Skeleton } from "../components/ui/Skeleton";
+ 
+ export function Profile() {
+   const { data: user, isLoading, isError } = useCurrentUser();
+@@ -12,22 +17,32 @@ export function Profile() {
+     navigate("/login");
+   }
+ 
+-  if (isLoading) return <p className="text-gray-500">Loading profile...</p>;
+-  if (isError || !user) return <p className="text-red-600">Could not load profile.</p>;
+-
+   return (
+-    <div className="max-w-sm">
+-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Your Profile</h1>
+-      <div className="rounded-lg border border-gray-200 bg-white p-4 space-y-1">
+-        <p><span className="font-medium">Name:</span> {user.name}</p>
+-        <p><span className="font-medium">Email:</span> {user.email}</p>
+-      </div>
+-      <button
+-        onClick={handleLogout}
+-        className="mt-4 bg-gray-200 text-gray-800 rounded px-4 py-2 font-medium hover:bg-gray-300"
+-      >
+-        Log Out
+-      </button>
++    <div className="max-w-sm mx-auto">
++      <Heading level={1} className="mb-4">Your Profile</Heading>
++
++      {isLoading && (
++        <div className="space-y-3">
++          <Skeleton className="h-6 w-3/4" />
++          <Skeleton className="h-6 w-1/2" />
++        </div>
++      )}
++
++      {!isLoading && (isError || !user) && (
++        <Text className="text-error">Could not load profile.</Text>
++      )}
++
++      {!isLoading && user && (
++        <>
++          <Card className="space-y-1">
++            <Text><span className="font-medium">Name:</span> {user.name}</Text>
++            <Text><span className="font-medium">Email:</span> {user.email}</Text>
++          </Card>
++          <Button variant="secondary" onClick={handleLogout} className="mt-4">
++            Log Out
++          </Button>
++        </>
++      )}
+     </div>
+   );
+ }
+diff --git a/client/src/pages/Register.tsx b/client/src/pages/Register.tsx
+index e9b0b2a..c8088c5 100644
+--- a/client/src/pages/Register.tsx
++++ b/client/src/pages/Register.tsx
+@@ -4,6 +4,12 @@ import { z } from "zod";
+ import { useMutation } from "@tanstack/react-query";
+ import { useNavigate, Link } from "react-router-dom";
+ import { apiFetch, ApiError } from "../lib/api";
++import { Heading } from "../components/ui/Heading";
++import { Text } from "../components/ui/Text";
++import { Card } from "../components/ui/Card";
++import { FormField } from "../components/ui/FormField";
++import { Input } from "../components/ui/Input";
++import { Button } from "../components/ui/Button";
+ 
+ const registerSchema = z.object({
+   email: z.string().email(),
+@@ -28,45 +34,37 @@ export function Register() {
+ 
+   return (
+     <div className="max-w-sm mx-auto">
+-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Sign Up</h1>
++      <Heading level={1} className="mb-4">Sign Up</Heading>
+ 
+-      <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
+-        <div>
+-          <label className="block text-sm font-medium text-gray-700">Name</label>
+-          <input {...register("name")} className="mt-1 w-full rounded border border-gray-300 px-3 py-2" />
+-          {errors.name && <p className="text-red-600 text-sm mt-1">{errors.name.message}</p>}
+-        </div>
++      <Card>
++        <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
++          <FormField label="Name" error={errors.name?.message} required>
++            <Input {...register("name")} />
++          </FormField>
+ 
+-        <div>
+-          <label className="block text-sm font-medium text-gray-700">Email</label>
+-          <input {...register("email")} className="mt-1 w-full rounded border border-gray-300 px-3 py-2" />
+-          {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
+-        </div>
++          <FormField label="Email" error={errors.email?.message} required>
++            <Input type="email" {...register("email")} />
++          </FormField>
+ 
+-        <div>
+-          <label className="block text-sm font-medium text-gray-700">Password</label>
+-          <input type="password" {...register("password")} className="mt-1 w-full rounded border border-gray-300 px-3 py-2" />
+-          {errors.password && <p className="text-red-600 text-sm mt-1">{errors.password.message}</p>}
+-        </div>
++          <FormField label="Password" error={errors.password?.message} required>
++            <Input type="password" {...register("password")} />
++          </FormField>
+ 
+-        {mutation.isError && (
+-          <p className="text-red-600 text-sm">
+-            {mutation.error instanceof ApiError ? mutation.error.message : "Something went wrong"}
+-          </p>
+-        )}
++          {mutation.isError && (
++            <Text size="small" className="text-error">
++              {mutation.error instanceof ApiError ? mutation.error.message : "Something went wrong"}
++            </Text>
++          )}
+ 
+-        <button
+-          type="submit"
+-          disabled={mutation.isPending}
+-          className="w-full bg-blue-600 text-white rounded py-2 font-medium hover:bg-blue-700 disabled:opacity-50"
+-        >
+-          {mutation.isPending ? "Creating account..." : "Sign Up"}
+-        </button>
+-      </form>
++          <Button type="submit" isLoading={mutation.isPending} className="w-full">
++            {mutation.isPending ? "Creating account..." : "Sign Up"}
++          </Button>
++        </form>
++      </Card>
+ 
+-      <p className="text-sm text-gray-600 mt-4">
+-        Already have an account? <Link to="/login" className="text-blue-600">Log in</Link>
+-      </p>
++      <Text variant="secondary" size="small" className="mt-4">
++        Already have an account? <Link to="/login" className="text-action-primary hover:underline">Log in</Link>
++      </Text>
+     </div>
+   );
+ }
+diff --git a/client/src/pages/Tasks.tsx b/client/src/pages/Tasks.tsx
+index 8c04a27..a60f4b6 100644
+--- a/client/src/pages/Tasks.tsx
++++ b/client/src/pages/Tasks.tsx
+@@ -82,8 +82,8 @@ export function Tasks() {
+   }
+ 
+   return (
+-    <div className="max-w-2xl">
+-      <div className="flex items-center justify-between mb-6">
++    <div>
++      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+         <Heading level={1}>Tasks</Heading>
+         <Button onClick={openCreateForm}>
+           <Plus className="w-4 h-4" aria-hidden="true" />
+diff --git a/docs/design-system.md b/docs/design-system.md
+index 25ffd97..933eaa0 100644
+--- a/docs/design-system.md
++++ b/docs/design-system.md
+@@ -100,6 +100,36 @@ it (not used by Tasks initially — see component inventory below).
+ speculatively; each will be added in the milestone that first requires it,
+ with this document updated at that point.
+ 
++### Added in Milestone 17
++
++**`PageContainer`** — the single source of page width/centering/horizontal
++padding (`max-w-3xl mx-auto px-4 sm:px-6`). Used once, in `Layout`'s
++`<main>`. Individual pages should not add their own outer `max-w-*`/`mx-auto`
++wrapper for page-level width; a narrower *inner* wrapper (e.g. `max-w-sm
++mx-auto` around a login form) is still fine when a page genuinely wants a
++narrower column than the page container provides.
++
++**Skip link** — first focusable element in `Layout`, standard
++`sr-only focus:not-sr-only` pattern, targets `<main id="main-content"
++tabIndex={-1}>`.
++
++**Accessible mobile navigation** — a disclosure pattern in `Layout`: the
++desktop link list is `hidden md:flex`; the mobile panel is only rendered in
++the DOM while open (and additionally forced `md:hidden` as a second guard),
++so a screen reader never encounters two copies of the same links at once.
++Escape and toggle-close return focus to the toggle button; selecting a nav
++link closes the panel and moves focus to `<main>` instead, since the toggle
++no longer represents where the user is after navigating.
++
++### Documented exception to "no arbitrary values"
++
++`.dialog-viewport-height` (defined in `index.css`): `max-height: calc(100dvh
++- 2rem)`, applied to `Dialog`. `dvh` (dynamic viewport height) is used
++instead of `vh` because mobile browser chrome (address bar) resizes the
++visible viewport, which `vh` doesn't track reliably. This is a named,
++reasoned CSS class rather than an inline arbitrary Tailwind value, per this
++document's rule against unexplained arbitrary values.
++
+ ## Accessibility Baseline
+ 
+ WCAG 2.2 AA target. Visible keyboard focus on every interactive element,
